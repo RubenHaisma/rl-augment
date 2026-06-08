@@ -1,0 +1,22 @@
+# Verified path: group-relative policy-gradient search over augmentation policies,
+# scored by a small scikit-learn proxy on scikit-learn `digits`. Runs on CPU in
+# ~1s, in CI, and demonstrably beats no-augmentation. No download, fully offline.
+name: digits-search
+backend: sklearn
+compute: local
+
+# data + proxy
+dataset: digits
+n_train: 80         # starved on purpose so augmentation has real work to do
+n_val: 300
+proxy: knn          # knn | svc | mlp  (knn is fastest + cleanest signal)
+k_aug: 3            # augmented copies per training image
+
+# search (GRPO-style: group-relative advantage, no value network)
+steps: 20
+group_size: 10
+lr: 0.5
+entropy_coef: 0.01  # keeps the include-Bernoullis exploring early
+p_apply: 0.5
+seed: 0
+eval_seed: 12345    # fixed → reward(policy) is deterministic → reproducible

@@ -1,0 +1,23 @@
+# Real path: the same group-relative search, but the reward is the validation
+# accuracy of a small torch CNN trained on an augmented CIFAR-10 subset. Run on a
+# rented Modal GPU (compute: modal, `uv sync --extra modal`) or your own
+# (compute: local, `uv sync --extra gpu`). Not run in CI — needs a GPU.
+name: cifar-search
+backend: cnn
+compute: modal
+
+dataset: cifar10
+model: smallcnn
+subset: 4000        # training images per policy eval (kept small — hundreds of evals)
+n_val: 2000
+epochs: 4           # CNN epochs per sampled policy
+k_aug: 2
+
+# search (smaller than the sklearn path — each policy eval trains a CNN)
+steps: 8
+group_size: 6
+lr: 0.5
+entropy_coef: 0.01
+p_apply: 0.5
+seed: 0
+eval_seed: 12345

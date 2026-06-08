@@ -1,0 +1,66 @@
+[project]
+name = "rl-augment"
+version = "0.1.0"
+description = "Learn an image-augmentation policy with RL (group-relative policy gradient — the GRPO trick) and prove it beats RandAugment/TrivialAugment. Agent-drivable --json CLI; verifiable reward = held-out accuracy; CPU-verified sklearn path + a real CNN/CIFAR path on a Modal GPU."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Ruben Haisma" }]
+keywords = [
+    "reinforcement-learning", "data-augmentation", "computer-vision", "autoaugment",
+    "randaugment", "policy-gradient", "grpo", "cli", "agents", "claude-code",
+]
+dependencies = [
+    "typer>=0.12",
+    "rich>=13.7",
+    "mlflow>=2.14",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "scikit-learn>=1.3",
+    "pillow>=10.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "ruff>=0.5",
+    "marimo>=0.8",
+    "matplotlib>=3.8",
+]
+# Launch the CNN/CIFAR search on a rented Modal GPU. Small + fast: the torch
+# stack lives in the Modal container image (see scripts/), not here.
+modal = ["modal>=0.64"]
+# Full CNN stack — only to run the cnn backend on your OWN local GPU. On Modal
+# this is baked into the container image instead. Kept out of CI on purpose.
+gpu = [
+    "torch>=2.3",
+    "torchvision>=0.18",
+]
+
+[project.urls]
+Homepage = "https://github.com/RubenHaisma/rl-augment"
+Repository = "https://github.com/RubenHaisma/rl-augment"
+
+[project.scripts]
+rl-augment = "rl_augment.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rl_augment"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+filterwarnings = ["ignore::UserWarning", "ignore::FutureWarning"]

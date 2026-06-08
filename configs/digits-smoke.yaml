@@ -1,0 +1,17 @@
+# Tiny + fast variant for CI / smoke tests (a few steps, small group). Same
+# verified sklearn engine, just cheaper. Used by the test suite and `make repro`.
+name: digits-smoke
+backend: sklearn
+compute: local
+dataset: digits
+n_train: 80
+n_val: 300
+proxy: knn
+k_aug: 3
+steps: 6
+group_size: 8
+lr: 0.5
+entropy_coef: 0.01
+p_apply: 0.5
+seed: 0
+eval_seed: 12345

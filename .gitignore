@@ -1,0 +1,30 @@
+# python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+
+# tooling
+.pytest_cache/
+.ruff_cache/
+.uv/
+# uv.lock is committed for reproducible installs
+
+# search artifacts + tracking
+artifacts/
+mlruns/
+mlartifacts/
+mlflow.db
+metrics.json
+
+# datasets fetched by the cnn path
+/tmp/cifar/
+
+# working notes (not part of the deliverable)
+tasks/
+
+# env
+.env
+.DS_Store

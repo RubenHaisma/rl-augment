@@ -1,0 +1,39 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+      # Verified path only: the light `dev` extra (no torch). The `gpu` extra and
+      # scripts/modal_cnn.py need a GPU and are intentionally not run here.
+      - run: uv sync --extra dev
+      - name: lint
+        run: uv run ruff check src tests scripts
+      - name: format check
+        run: uv run ruff format --check src tests scripts
+      - name: doctor (json must be valid + exit 0)
+        run: uv run rl-augment doctor --json
+      - name: tests (incl. "search beats no-aug on val" invariant)
+        run: uv run pytest
+
+      # ── signature touches: CI runs the (CPU) search, proves it's deterministic,
+      #    and keeps the docs honest ──
+      - name: reproducibility (same seed → identical metrics)
+        run: uv run python scripts/check_repro.py -- uv run rl-augment search configs/digits-smoke.yaml
+      - name: README commands stay runnable
+        run: uv run python scripts/test_readme.py
+      - name: search + publish live metrics to the run summary
+        run: |
+          uv run rl-augment search configs/digits-search.yaml --json | tee metrics.json
+          uv run python scripts/ci_report.py metrics.json >> "$GITHUB_STEP_SUMMARY"
+      - name: notebooks execute (no dead cells)
+        run: |
+          for nb in notebooks/*.py; do echo "running $nb"; uv run python "$nb" || exit 1; done
